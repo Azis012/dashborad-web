@@ -1,0 +1,153 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Dashboard – Smart Hydroponik{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{% include "dashboard/_summary_cards.html" %}
+
+<section class="bg-white/90 shadow-soft rounded-2xl p-5 border border-gray-100">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+
+    <div>
+      <h3 class="text-lg font-semibold">Grafik pH Air</h3>
+      <p class="text-xs text-slate-500">Data histori pH dari endpoint API (via database)</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-500">Interval</span>
+
+      <select id="bucketSelect"
+              class="border rounded-xl px-3 py-2 text-sm bg-white">
+        <option value="minute">Per Menit</option>
+        <option value="hour" selected>Per Jam</option>
+        <option value="day">Per Hari</option>
+        <option value="month">Per Bulan</option>
+      </select>
+
+      <span class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
+        Auto refresh 30s
+      </span>
+    </div>
+  </div>
+
+  <div class="h-[360px]">
+    <canvas id="phChart"></canvas>
+  </div>
+
+  <div id="phEmpty" class="hidden mt-3 text-sm text-slate-500">
+    Belum ada data histori pH dari API.
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ctx = document.getElementById('phChart').getContext('2d');
+const bucketSelect = document.getElementById('bucketSelect');
+
+const phChart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: [{
+      label: 'pH',
+      data: [],
+      borderWidth: 2,
+      tension: 0.35,
+      pointRadius: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 250 },
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (c) => ` pH: ${c.parsed.y}`
+        }
+      }
+    },
+    scales: {
+      y: {
+        min: 0,
+        max: 14,
+        title: { display: true, text: 'Nilai pH' },
+        grid: { drawBorder: false }
+      },
+      x: {
+        title: { display: true, text: 'Waktu' },
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+function formatLabel(ts, bucket) {
+  // ts contoh: "2026-01-20 14:18:58"
+  // tampilan label disesuaikan bucket biar enak dibaca
+  const s = String(ts);
+
+  if (bucket === "month") {
+    // YYYY-MM
+    return s.slice(0, 7);
+  }
+  if (bucket === "day") {
+    // MM-DD
+    return s.slice(5, 10);
+  }
+  if (bucket === "hour") {
+    // HH:00
+    const time = s.split(" ")[1] || s;
+    return (time.slice(0, 2) || time) + ":00";
+  }
+  // minute: HH:MM
+  const time = s.split(" ")[1] || s;
+  return time.slice(0, 5);
+}
+
+async function loadPH() {
+  const bucket = bucketSelect.value || "hour";
+  const limit = 300;
+
+  const res = await fetch(`/api/ph-history?bucket=${bucket}&limit=${limit}`);
+  if (!res.ok) return;
+
+  const json = await res.json();
+  const data = (json.data || []);
+
+  if (data.length === 0) {
+    document.getElementById('phEmpty').classList.remove('hidden');
+    phChart.data.labels = [];
+    phChart.data.datasets[0].data = [];
+    phChart.update();
+    return;
+  }
+
+  document.getElementById('phEmpty').classList.add('hidden');
+
+  // backend sudah kirim ASC (kiri->kanan), tapi kalau tidak, ini aman:
+  data.sort((a,b) => (String(a.timestamp) > String(b.timestamp) ? 1 : -1));
+
+  phChart.data.labels = data.map(d => formatLabel(d.timestamp, bucket));
+  phChart.data.datasets[0].data = data.map(d => Number(d.ph));
+  phChart.update();
+}
+
+bucketSelect.addEventListener("change", () => {
+  loadPH();
+});
+
+loadPH();
+setInterval(loadPH, 30000);
+</script>
+{% endblock %}

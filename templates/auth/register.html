@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register Smart Hidroponik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-emerald-50 flex items-center justify-center">
+  <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+    <h1 class="text-xl font-semibold mb-1">Register Smart Hydroponik</h1>
+    <p class="text-xs text-slate-500 mb-4">Daftar menggunakan pairing code perangkat.</p>
+
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+
+      <div>
+        <label class="block text-sm mb-1">Username</label>
+        <input name="username" value="{{ form.username.value|default:'' }}"
+               class="w-full border rounded-xl px-3 py-2 text-sm" />
+        {% if form.username.errors %}<div class="text-xs text-red-600">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm mb-1">Password</label>
+        <input type="password" name="password"
+               class="w-full border rounded-xl px-3 py-2 text-sm" />
+        {% if form.password.errors %}<div class="text-xs text-red-600">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm mb-1">Nomor WhatsApp (contoh: 62812xxxx)</label>
+        <input name="wa_number" value="{{ form.wa_number.value|default:'' }}"
+               class="w-full border rounded-xl px-3 py-2 text-sm" />
+        {% if form.wa_number.errors %}<div class="text-xs text-red-600">{{ form.wa_number.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm mb-1">Pairing Code</label>
+        <input name="pairing_code" value="{{ form.pairing_code.value|default:'' }}"
+               class="w-full border rounded-xl px-3 py-2 text-sm" />
+        {% if form.pairing_code.errors %}<div class="text-xs text-red-600">{{ form.pairing_code.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button class="w-full bg-emerald-600 text-white py-2 rounded-xl text-sm font-medium hover:bg-emerald-700">
+        Register
+      </button>
+
+      <div class="text-xs text-slate-500 text-center">
+        Sudah punya akun?
+        <a class="text-emerald-700 underline" href="/login/">Login</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

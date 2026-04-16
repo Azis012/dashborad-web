@@ -1,0 +1,76 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Prediksi pH – Smart Hydroponik{% endblock %}
+
+{% block content %}
+
+{% include "dashboard/_summary_cards.html" %}
+
+<section class="bg-white/90 shadow-soft rounded-2xl p-4 border border-gray-100">
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="text-sm font-semibold">Prediksi pH (Model)</div>
+      <div class="text-xs text-slate-500">Terbaru di atas • Auto refresh 30 detik</div>
+    </div>
+    {% if predictions_count %}
+      <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+        {{ predictions_count }} data
+      </span>
+    {% endif %}
+  </div>
+</section>
+
+<section class="bg-white/90 shadow-soft rounded-2xl p-4 border border-gray-100">
+  <div class="flex items-center justify-between mb-3">
+    <div class="text-sm font-semibold">History Prediksi</div>
+    <div class="text-xs text-slate-500">Sumber: endpoint predictions</div>
+  </div>
+
+  {% if predictions %}
+  <div class="overflow-x-auto rounded-xl border border-slate-100">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-500 sticky top-0 bg-white/90 backdrop-blur">
+        <tr class="border-b">
+          <th class="py-2 px-3">Waktu</th>
+          <th class="py-2 px-3">pH Prediksi</th>
+          <th class="py-2 px-3">Status</th>
+        </tr>
+      </thead>
+
+      <tbody class="align-top">
+        {% for r in predictions %}
+        <tr class="border-t hover:bg-emerald-50/50 {% if forloop.counter0|divisibleby:2 %}bg-white{% else %}bg-slate-50/40{% endif %}">
+          <td class="py-2 px-3">
+            <div class="font-medium">{{ r.ts_short }}</div>
+            <div class="text-xs text-slate-500">{{ r.ts_full }}</div>
+          </td>
+
+          <td class="py-2 px-3">
+            <span class="font-semibold">{{ r.ph }}</span>
+          </td>
+
+          <td class="py-2 px-3">
+            {% if r.ph < 5.0 %}
+              <span class="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Rendah</span>
+            {% elif r.ph > 6.5 %}
+              <span class="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Tinggi</span>
+            {% else %}
+              <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Ideal</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="text-sm text-slate-500">Belum ada data prediksi dari API.</div>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  setInterval(() => location.reload(), 30000);
+</script>
+{% endblock %}

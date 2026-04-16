@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Perangkat – Smart Hydroponik Monitoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-white text-slate-800">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-20 backdrop-blur bg-white/80 border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white grid place-items-center">
+          <span class="font-bold text-lg">L</span>
+        </div>
+        <div>
+          <div class="font-semibold">Smart Hydroponik – Monitoring</div>
+          <div class="text-xs text-slate-500">
+            Kontrol via WhatsApp • 
+            <a href="https://wa.me/6281233445566" target="_blank"
+               class="text-emerald-600 underline hover:text-emerald-700">
+              Hubungi via WhatsApp
+            </a>
+            • Website untuk pantau
+          </div>
+        </div>
+      </div>
+
+        <nav class="flex items-center gap-1 text-sm">
+
+        <!-- Dashboard -->
+        <a href="{% url 'dashboard:dashboard-home' %}"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:bg-emerald-50">
+            Dashboard
+        </a>
+
+        <!-- WA Mapping -->
+        <a href="{% url 'dashboard:wa-mapping' %}"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:bg-emerald-50">
+            WA Mapping
+        </a>
+
+        <a href="{% url 'dashboard:prediksi' %}"
+          class="px-3 py-2 rounded-xl text-slate-600 hover:bg-emerald-50">
+          Prediksi
+        </a>
+
+        <!-- Perangkat ACTIVE -->
+        <span class="px-3 py-2 rounded-xl font-medium bg-emerald-100 text-emerald-800">
+          Perangkat
+        </span>
+
+        <a href="{% url 'dashboard:log' %}"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:bg-emerald-50">
+            log
+        </a>
+        </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- ROW ATAS -->
+    <section class="grid md:grid-cols-3 gap-4">
+
+      <!-- WA Server -->
+      <div class="bg-white/90 rounded-2xl p-4 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <span class="text-sm font-semibold">WA Server</span>
+        </div>
+
+        <div class="mt-3 text-sm space-y-2">
+          {% for s in wa_servers %}
+          <div class="flex justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full {% if s.status == 'online' %}bg-emerald-500{% else %}bg-gray-400{% endif %}"></span>
+              {{ s.label }}
+            </div>
+            <span class="text-slate-600">{{ s.number }}</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="mt-2 text-xs text-slate-500">
+          Nomor WA ini menjadi "gateway" untuk kendali perangkat.
+        </div>
+      </div>
+
+      <!-- Perangkat Online -->
+      <div class="bg-white/90 rounded-2xl p-4 border border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-slate-100">📶</div>
+          <div>
+            <div class="text-xs text-slate-500">Perangkat Online</div>
+            <div class="text-xl font-semibold">{{ online_count }}/{{ total_devices }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incident -->
+      <div class="bg-white/90 rounded-2xl p-4 border border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-slate-100">⚠️</div>
+          <div>
+            <div class="text-xs text-slate-500">Incident 24h</div>
+            <div class="text-xl font-semibold">1</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- LIST PERANGKAT -->
+    <section class="grid md:grid-cols-2 gap-5">
+
+      {% for dev in devices %}
+
+      <div class="bg-white/90 rounded-2xl p-5 border border-gray-100 shadow-sm">
+
+        <!-- Header Perangkat -->
+        <div class="flex justify-between items-center mb-2">
+          <div>
+            <div class="font-semibold text-lg">{{ dev.name }}</div>
+            <div class="text-xs text-slate-500">
+              {{ dev.id }} • {{ dev.location }}
+            </div>
+          </div>
+
+          {% if dev.status == "online" %}
+            <span class="px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">
+              Online
+            </span>
+          {% else %}
+            <span class="px-3 py-1 text-xs rounded-full bg-red-100 text-red-700">
+              Offline
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Sensor Cards -->
+        <div class="grid grid-cols-4 gap-3 my-3">
+
+          <!-- pH -->
+          <div class="bg-white rounded-xl p-3 border text-center">
+            <div class="text-xs text-slate-500">pH</div>
+            <div class="text-lg font-semibold">{{ dev.ph }}</div>
+          </div>
+
+          <!-- TDS -->
+          <div class="bg-white rounded-xl p-3 border text-center">
+            <div class="text-xs text-slate-500">TDS</div>
+            <div class="text-lg font-semibold">{{ dev.tds }}</div>
+            <div class="text-xs text-slate-400">ppm</div>
+          </div>
+
+          <!-- Suhu -->
+          <div class="bg-white rounded-xl p-3 border text-center">
+            <div class="text-xs text-slate-500">Suhu</div>
+            <div class="text-lg font-semibold">{{ dev.temp }}</div>
+            <div class="text-xs text-slate-400">°C</div>
+          </div>
+
+          <!-- RH -->
+          <div class="bg-white rounded-xl p-3 border text-center">
+            <div class="text-xs text-slate-500">RH</div>
+            <div class="text-lg font-semibold">{{ dev.humidity }}</div>
+            <div class="text-xs text-slate-400">%</div>
+          </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-between text-xs text-slate-600 mt-3">
+          <span>📞 Pemilik WA: <strong>{{ dev.owner_phone }}</strong></span>
+          <span>HB: {{ dev.last_heartbeat }}</span>
+        </div>
+
+      </div>
+
+      {% endfor %}
+
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-xs text-slate-500">
+    © 2025 Smart Hidroponik • Kontrol via WhatsApp Bot (LLM)
+  </footer>
+
+</body>
+</html>
